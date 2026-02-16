@@ -1,53 +1,77 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Login from './pages/Login';
+import StudentDashboard from './pages/student/Dashboard';
+import StudentChat from './pages/student/Chat';
+import StudentHistory from './pages/student/History';
+import FacultyDashboard from './pages/faculty/Dashboard';
+import FacultyUpload from './pages/faculty/Upload';
+import FacultyInsights from './pages/faculty/Insights';
+import AdminDashboard from './pages/admin/Dashboard';
+import AdminUsers from './pages/admin/Users';
+import AdminMonitor from './pages/admin/Monitor';
+import ProtectedRoute from './components/ProtectedRoute';
+import './App.css';
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/login" element={<Login />} />
+        
+        {/* Student Routes */}
+        <Route path="/student/dashboard" element={
+          <ProtectedRoute allowedRoles={['student']}>
+            <StudentDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/student/chat" element={
+          <ProtectedRoute allowedRoles={['student']}>
+            <StudentChat />
+          </ProtectedRoute>
+        } />
+        <Route path="/student/history" element={
+          <ProtectedRoute allowedRoles={['student']}>
+            <StudentHistory />
+          </ProtectedRoute>
+        } />
+        
+        {/* Faculty Routes */}
+        <Route path="/faculty/dashboard" element={
+          <ProtectedRoute allowedRoles={['faculty']}>
+            <FacultyDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/faculty/upload" element={
+          <ProtectedRoute allowedRoles={['faculty']}>
+            <FacultyUpload />
+          </ProtectedRoute>
+        } />
+        <Route path="/faculty/insights" element={
+          <ProtectedRoute allowedRoles={['faculty']}>
+            <FacultyInsights />
+          </ProtectedRoute>
+        } />
+        
+        {/* Admin Routes */}
+        <Route path="/admin/dashboard" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AdminDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/users" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AdminUsers />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/monitor" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AdminMonitor />
+          </ProtectedRoute>
+        } />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
